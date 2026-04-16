@@ -1,7 +1,7 @@
 ﻿# AGENTS.md - Frontend Vue SPA Implementation Guide
 
 ## 1. Mission
-Build a standalone Vue SPA for the existing backend API defined in [`plans/front/swagger.json`](plans/front/swagger.json).
+Build a standalone Vue SPA for the existing backend API defined in [`plans/swagger.json`](plans/swagger.json).
 
 This document is self-contained for the frontend agent. Do not assume access to any other planning file. All required flows, hierarchy, and UI directives are defined here.
 
@@ -283,3 +283,4 @@ flowchart TD
 - Any feature without listed API endpoint support.
 - MVC-specific constructs.
 - Additional dependency additions beyond approved stack.
+- Testing
