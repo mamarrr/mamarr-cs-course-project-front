@@ -1,0 +1,199 @@
+:root {
+  --ui-bg: #f3f6fb;
+  --ui-surface: #ffffff;
+  --ui-surface-muted: #f8faff;
+  --ui-border: #d9e2f0;
+  --ui-border-strong: #bfd0eb;
+  --ui-text: #172033;
+  --ui-text-muted: #5f6b82;
+  --ui-primary: #1f5fd6;
+  --ui-primary-soft: #eef4ff;
+  --ui-danger: #b42318;
+  --ui-danger-soft: #fff4f4;
+  --ui-success: #0f7a43;
+  --ui-warning: #9a6700;
+  --ui-radius-sm: 10px;
+  --ui-radius-md: 14px;
+  --ui-radius-lg: 18px;
+  --ui-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --ui-shadow-md: 0 10px 24px rgba(16, 24, 40, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  min-height: 100%;
+  color: var(--ui-text);
+  background: var(--ui-bg);
+  font-family: Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+a {
+  color: var(--ui-primary);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* Workspace page baseline */
+.workspace-content-region section[class$='-page'] {
+  display: grid;
+  gap: 1rem;
+}
+
+.workspace-content-region section[class$='-page'] > header {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: linear-gradient(180deg, #ffffff 0%, #f9fbff 100%);
+  padding: 1rem 1.125rem;
+  box-shadow: var(--ui-shadow-sm);
+}
+
+.workspace-content-region section[class$='-page'] > header h1,
+.workspace-content-region section[class$='-page'] > header h2,
+.workspace-content-region section[class$='-page'] > .panel h2,
+.workspace-content-region section[class$='-page'] > .panel h3 {
+  margin: 0;
+}
+
+.workspace-content-region section[class$='-page'] > header p {
+  margin: 0.375rem 0 0;
+  color: var(--ui-text-muted);
+}
+
+.workspace-content-region section[class$='-page'] .panel {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface);
+  padding: 1rem;
+  box-shadow: var(--ui-shadow-sm);
+  display: grid;
+  gap: 0.875rem;
+}
+
+.workspace-content-region section[class$='-page'] .panel.panel-danger {
+  border-color: #f2c6c6;
+  background: var(--ui-danger-soft);
+}
+
+.workspace-content-region section[class$='-page'] .form-grid,
+.workspace-content-region section[class$='-page'] .company-form,
+.workspace-content-region section[class$='-page'] .context-form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.workspace-content-region section[class$='-page'] label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.workspace-content-region section[class$='-page'] input,
+.workspace-content-region section[class$='-page'] select,
+.workspace-content-region section[class$='-page'] textarea {
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  background: #fff;
+  color: var(--ui-text);
+  padding: 0.625rem 0.75rem;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.workspace-content-region section[class$='-page'] input:focus,
+.workspace-content-region section[class$='-page'] select:focus,
+.workspace-content-region section[class$='-page'] textarea:focus {
+  outline: none;
+  border-color: #8bb2ff;
+  box-shadow: 0 0 0 3px rgba(31, 95, 214, 0.15);
+}
+
+.workspace-content-region section[class$='-page'] .field-error {
+  color: var(--ui-danger);
+  font-size: 0.83rem;
+}
+
+.workspace-content-region section[class$='-page'] .state-copy {
+  margin: 0;
+  color: var(--ui-text-muted);
+}
+
+.workspace-content-region section[class$='-page'] .state-copy {
+  border: 1px dashed var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-muted);
+  padding: 0.8rem 0.9rem;
+}
+
+.workspace-content-region section[class$='-page'] .list-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.workspace-content-region section[class$='-page'] .list-item,
+.workspace-content-region section[class$='-page'] .lease-item,
+.workspace-content-region section[class$='-page'] .stats-item {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: #fff;
+  padding: 0.8rem 0.9rem;
+}
+
+.workspace-content-region section[class$='-page'] .list-item p,
+.workspace-content-region section[class$='-page'] .lease-item p,
+.workspace-content-region section[class$='-page'] .stats-item p {
+  color: var(--ui-text-muted);
+}
+
+.workspace-content-region section[class$='-page'] .open-link,
+.workspace-content-region section[class$='-page'] .action-button {
+  border: 1px solid #a8c5ff;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-primary-soft);
+  color: #194aa8;
+  text-decoration: none;
+  padding: 0.48rem 0.72rem;
+  font-weight: 600;
+}
+
+.workspace-content-region section[class$='-page'] .danger-button {
+  border: 1px solid #efb3b3;
+  border-radius: var(--ui-radius-sm);
+  background: #fff0f0;
+  color: #a61b1b;
+  padding: 0.625rem 0.875rem;
+  font-weight: 600;
+}
+
+.workspace-content-region section[class$='-page'] .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.workspace-content-region section[class$='-page'] .actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (max-width: 980px) {
+  .workspace-content-region section[class$='-page'] .search-row,
+  .workspace-content-region section[class$='-page'] .list-item,
+  .workspace-content-region section[class$='-page'] .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}

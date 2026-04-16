@@ -306,6 +306,12 @@ onMounted(() => {
 .customer-page {
   display: grid;
   gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.customer-page > header,
+.customer-page > .page-alert {
+  grid-column: 1 / -1;
 }
 
 h1,
@@ -394,6 +400,10 @@ textarea {
 }
 
 @media (max-width: 760px) {
+  .customer-page {
+    grid-template-columns: 1fr;
+  }
+
   .list-item {
     flex-direction: column;
     align-items: flex-start;

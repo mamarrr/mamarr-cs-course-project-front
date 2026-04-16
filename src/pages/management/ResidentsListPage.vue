@@ -219,6 +219,12 @@ onMounted(() => {
 .management-page {
   display: grid;
   gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.management-page > header,
+.management-page > .page-alert {
+  grid-column: 1 / -1;
 }
 
 h1,
@@ -299,6 +305,10 @@ input {
 }
 
 @media (max-width: 760px) {
+  .management-page {
+    grid-template-columns: 1fr;
+  }
+
   .list-item {
     flex-direction: column;
     align-items: flex-start;

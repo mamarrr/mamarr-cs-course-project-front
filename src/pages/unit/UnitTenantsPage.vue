@@ -44,6 +44,7 @@ const unitSlug = computed(() =>
 )
 
 const searchTerm = ref('')
+const editingLeaseId = ref<string | null>(null)
 
 const createForm = reactive<CreateLeaseForm>({
   residentId: '',
@@ -232,6 +233,15 @@ function applyResidentSelection(residentId: string): void {
   createLocalErrors.residentId = ''
 }
 
+function openLeaseEdit(leaseId: string): void {
+  getEditForm(leaseId)
+  editingLeaseId.value = leaseId
+}
+
+function closeLeaseEdit(): void {
+  editingLeaseId.value = null
+}
+
 async function submitCreateLease(): Promise<void> {
   unitTenantsStore.clearPageError()
 
@@ -304,6 +314,7 @@ async function submitUpdateLease(leaseId: string): Promise<void> {
   }
 
   ensureEditFormsFromLeases()
+  editingLeaseId.value = null
   notifications.pushToast({
     title: 'Lease updated',
     message: 'Lease changes were saved.',
@@ -336,6 +347,9 @@ async function submitDeleteLease(leaseId: string): Promise<void> {
   }
 
   ensureEditFormsFromLeases()
+  if (editingLeaseId.value === leaseId) {
+    editingLeaseId.value = null
+  }
   notifications.pushToast({
     title: 'Lease deleted',
     message: 'Lease was removed from this unit.',
@@ -362,129 +376,134 @@ onMounted(() => {
       variant="danger"
     />
 
-    <section class="panel">
-      <h2>Resident search</h2>
-      <form class="search-row" @submit.prevent="runResidentSearch">
-        <input
-          v-model="searchTerm"
-          :disabled="unitTenantsStore.searchPending"
-          type="text"
-          placeholder="Search by name or ID code"
-        />
-        <SubmitButton :pending="unitTenantsStore.searchPending" label="Search" />
-      </form>
-
-      <p v-if="!unitTenantsStore.residentSearchResults.length" class="state-copy">
-        No resident search results yet.
-      </p>
-      <ul v-else class="list-grid">
-        <li
-          v-for="resident in unitTenantsStore.residentSearchResults"
-          :key="resident.residentId"
-          class="list-item"
-        >
-          <div>
-            <strong>{{ resident.fullName || 'Unnamed resident' }}</strong>
-            <p>ID code: {{ resident.idCode || '—' }}</p>
-            <p>Status: {{ resident.isActive ? 'Active' : 'Inactive' }}</p>
-          </div>
-          <button
-            type="button"
-            class="action-button"
-            :disabled="unitTenantsStore.submitPending"
-            @click="applyResidentSelection(resident.residentId)"
-          >
-            Use resident
-          </button>
-        </li>
-      </ul>
-    </section>
-
-    <section class="panel">
-      <h2>Create lease</h2>
-      <form class="form-grid" @submit.prevent="submitCreateLease">
-        <label>
-          <span>Resident ID *</span>
+    <div class="column-stack">
+      <section class="panel">
+        <h2>Resident search</h2>
+        <form class="search-row" @submit.prevent="runResidentSearch">
           <input
-            v-model="createForm.residentId"
-            :disabled="unitTenantsStore.submitPending"
+            v-model="searchTerm"
+            :disabled="unitTenantsStore.searchPending"
             type="text"
+            placeholder="Search by name or ID code"
           />
-          <small
-            v-if="createLocalErrors.residentId || fieldErrorValue('residentId')"
-            class="field-error"
+          <SubmitButton :pending="unitTenantsStore.searchPending" label="Search" />
+        </form>
+
+        <p v-if="!unitTenantsStore.residentSearchResults.length" class="state-copy">
+          No resident search results yet.
+        </p>
+        <ul v-else class="list-grid">
+          <li
+            v-for="resident in unitTenantsStore.residentSearchResults"
+            :key="resident.residentId"
+            class="list-item"
           >
-            {{ createLocalErrors.residentId || fieldErrorValue('residentId') }}
-          </small>
-        </label>
+            <div>
+              <strong>{{ resident.fullName || 'Unnamed resident' }}</strong>
+              <p>ID code: {{ resident.idCode || '—' }}</p>
+              <p>Status: {{ resident.isActive ? 'Active' : 'Inactive' }}</p>
+            </div>
+            <button
+              type="button"
+              class="action-button"
+              :disabled="unitTenantsStore.submitPending"
+              @click="applyResidentSelection(resident.residentId)"
+            >
+              Use resident
+            </button>
+          </li>
+        </ul>
+      </section>
 
-        <label>
-          <span>Lease role *</span>
-          <select v-model="createForm.leaseRoleId" :disabled="unitTenantsStore.submitPending">
-            <option value="">Select lease role</option>
-            <option v-for="role in unitTenantsStore.leaseRoles" :key="role.id" :value="role.id">
-              {{ role.label || role.code || role.id }}
-            </option>
-          </select>
-          <small
-            v-if="createLocalErrors.leaseRoleId || fieldErrorValue('leaseRoleId')"
-            class="field-error"
-          >
-            {{ createLocalErrors.leaseRoleId || fieldErrorValue('leaseRoleId') }}
-          </small>
-        </label>
+      <section class="panel">
+        <h2>Create lease</h2>
+        <form class="form-grid" @submit.prevent="submitCreateLease">
+          <label>
+            <span>Resident ID *</span>
+            <input
+              v-model="createForm.residentId"
+              :disabled="unitTenantsStore.submitPending"
+              type="text"
+            />
+            <small
+              v-if="createLocalErrors.residentId || fieldErrorValue('residentId')"
+              class="field-error"
+            >
+              {{ createLocalErrors.residentId || fieldErrorValue('residentId') }}
+            </small>
+          </label>
 
-        <label>
-          <span>Start date *</span>
-          <input
-            v-model="createForm.startDate"
-            :disabled="unitTenantsStore.submitPending"
-            type="date"
-          />
-          <small
-            v-if="createLocalErrors.startDate || fieldErrorValue('startDate')"
-            class="field-error"
-          >
-            {{ createLocalErrors.startDate || fieldErrorValue('startDate') }}
-          </small>
-        </label>
+          <label>
+            <span>Lease role *</span>
+            <select v-model="createForm.leaseRoleId" :disabled="unitTenantsStore.submitPending">
+              <option value="">Select lease role</option>
+              <option v-for="role in unitTenantsStore.leaseRoles" :key="role.id" :value="role.id">
+                {{ role.label || role.code || role.id }}
+              </option>
+            </select>
+            <small
+              v-if="createLocalErrors.leaseRoleId || fieldErrorValue('leaseRoleId')"
+              class="field-error"
+            >
+              {{ createLocalErrors.leaseRoleId || fieldErrorValue('leaseRoleId') }}
+            </small>
+          </label>
 
-        <label>
-          <span>End date</span>
-          <input
-            v-model="createForm.endDate"
-            :disabled="unitTenantsStore.submitPending"
-            type="date"
-          />
-          <small v-if="createLocalErrors.endDate || fieldErrorValue('endDate')" class="field-error">
-            {{ createLocalErrors.endDate || fieldErrorValue('endDate') }}
-          </small>
-        </label>
+          <label>
+            <span>Start date *</span>
+            <input
+              v-model="createForm.startDate"
+              :disabled="unitTenantsStore.submitPending"
+              type="date"
+            />
+            <small
+              v-if="createLocalErrors.startDate || fieldErrorValue('startDate')"
+              class="field-error"
+            >
+              {{ createLocalErrors.startDate || fieldErrorValue('startDate') }}
+            </small>
+          </label>
 
-        <label class="checkbox-row">
-          <input
-            v-model="createForm.isActive"
-            :disabled="unitTenantsStore.submitPending"
-            type="checkbox"
-          />
-          <span>Lease is active</span>
-        </label>
+          <label>
+            <span>End date</span>
+            <input
+              v-model="createForm.endDate"
+              :disabled="unitTenantsStore.submitPending"
+              type="date"
+            />
+            <small
+              v-if="createLocalErrors.endDate || fieldErrorValue('endDate')"
+              class="field-error"
+            >
+              {{ createLocalErrors.endDate || fieldErrorValue('endDate') }}
+            </small>
+          </label>
 
-        <label>
-          <span>Notes</span>
-          <textarea
-            v-model="createForm.notes"
-            :disabled="unitTenantsStore.submitPending"
-            rows="3"
-          />
-          <small v-if="fieldErrorValue('notes')" class="field-error">{{
-            fieldErrorValue('notes')
-          }}</small>
-        </label>
+          <label class="checkbox-row">
+            <input
+              v-model="createForm.isActive"
+              :disabled="unitTenantsStore.submitPending"
+              type="checkbox"
+            />
+            <span>Lease is active</span>
+          </label>
 
-        <SubmitButton :pending="unitTenantsStore.submitPending" label="Create lease" />
-      </form>
-    </section>
+          <label>
+            <span>Notes</span>
+            <textarea
+              v-model="createForm.notes"
+              :disabled="unitTenantsStore.submitPending"
+              rows="3"
+            />
+            <small v-if="fieldErrorValue('notes')" class="field-error">{{
+              fieldErrorValue('notes')
+            }}</small>
+          </label>
+
+          <SubmitButton :pending="unitTenantsStore.submitPending" label="Create lease" />
+        </form>
+      </section>
+    </div>
 
     <section class="panel">
       <h2>Current leases</h2>
@@ -501,9 +520,41 @@ onMounted(() => {
               <strong>{{ lease.residentName || 'Unnamed resident' }}</strong>
               <p>ID code: {{ lease.residentIdCode || '—' }}</p>
             </div>
+            <div class="actions-row">
+              <button
+                v-if="editingLeaseId !== lease.leaseId"
+                type="button"
+                class="action-button"
+                :disabled="unitTenantsStore.submitPending"
+                @click="openLeaseEdit(lease.leaseId)"
+              >
+                Edit
+              </button>
+              <button
+                v-else
+                type="button"
+                class="action-button"
+                :disabled="unitTenantsStore.submitPending"
+                @click="closeLeaseEdit"
+              >
+                Close edit
+              </button>
+              <button
+                type="button"
+                class="danger-button"
+                :disabled="unitTenantsStore.submitPending"
+                @click="submitDeleteLease(lease.leaseId)"
+              >
+                Delete lease
+              </button>
+            </div>
           </header>
 
-          <form class="form-grid" @submit.prevent="submitUpdateLease(lease.leaseId)">
+          <form
+            v-if="editingLeaseId === lease.leaseId"
+            class="form-grid"
+            @submit.prevent="submitUpdateLease(lease.leaseId)"
+          >
             <label>
               <span>Lease role *</span>
               <select
@@ -567,14 +618,6 @@ onMounted(() => {
 
             <div class="actions-row">
               <SubmitButton :pending="unitTenantsStore.submitPending" label="Update lease" />
-              <button
-                type="button"
-                class="danger-button"
-                :disabled="unitTenantsStore.submitPending"
-                @click="submitDeleteLease(lease.leaseId)"
-              >
-                Delete lease
-              </button>
             </div>
           </form>
         </li>
@@ -585,6 +628,17 @@ onMounted(() => {
 
 <style scoped>
 .unit-page {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.unit-page > header,
+.unit-page > .page-alert {
+  grid-column: 1 / -1;
+}
+
+.column-stack {
   display: grid;
   gap: 1rem;
 }
@@ -685,7 +739,16 @@ textarea {
 
 .actions-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.lease-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .danger-button {
@@ -704,6 +767,10 @@ textarea {
 }
 
 @media (max-width: 760px) {
+  .unit-page {
+    grid-template-columns: 1fr;
+  }
+
   .search-row,
   .list-item {
     grid-template-columns: 1fr;

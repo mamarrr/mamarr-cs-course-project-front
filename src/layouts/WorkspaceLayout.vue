@@ -73,6 +73,9 @@ const pageAlert = computed(() => {
 <template>
   <div class="workspace-layout">
     <aside class="workspace-side">
+      <div class="workspace-side-header">
+        <p>Workspace navigation</p>
+      </div>
       <LeftWorkspaceNav :context="routeContext" />
     </aside>
 
@@ -109,18 +112,36 @@ const pageAlert = computed(() => {
 .workspace-layout {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 240px 1fr;
-  background: #f8f9fc;
+  grid-template-columns: 272px 1fr;
+  background: #f3f6fb;
 }
 
 .workspace-side {
-  border-right: 1px solid #dbe1ee;
+  border-right: 1px solid #d9e2f0;
   background: #ffffff;
-  padding: 1rem;
+  padding: 1rem 0.875rem;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.workspace-side-header {
+  border: 1px solid #d9e2f0;
+  border-radius: 0.75rem;
+  background: linear-gradient(180deg, #ffffff 0%, #f7faff 100%);
+  padding: 0.625rem 0.75rem;
+}
+
+.workspace-side-header p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #5f6b82;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .workspace-main {
-  padding: 1rem;
+  padding: 1rem 1.125rem 1.25rem;
   display: grid;
   gap: 1rem;
   align-content: start;
@@ -128,7 +149,7 @@ const pageAlert = computed(() => {
 
 .workspace-header {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.625rem;
 }
 
 .workspace-context-grid {
@@ -138,12 +159,13 @@ const pageAlert = computed(() => {
 }
 
 .workspace-context {
-  border: 1px solid #dbe1ee;
-  border-radius: 0.625rem;
-  background: #ffffff;
+  border: 1px solid #d9e2f0;
+  border-radius: 0.875rem;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
   padding: 0.625rem 0.75rem;
   display: grid;
   gap: 0.2rem;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
 }
 
 .workspace-context-label {
@@ -154,9 +176,9 @@ const pageAlert = computed(() => {
 }
 
 .workspace-content-region {
-  border: 1px solid #dbe1ee;
-  border-radius: 0.75rem;
-  background: #ffffff;
+  border: 1px solid #d9e2f0;
+  border-radius: 1rem;
+  background: #f8fbff;
   padding: 1rem;
   min-height: 240px;
 }

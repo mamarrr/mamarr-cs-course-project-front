@@ -309,6 +309,13 @@ onMounted(() => {
 .resident-page {
   display: grid;
   gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.resident-page > header,
+.resident-page > .page-alert,
+.resident-page > .panel:first-of-type {
+  grid-column: 1 / -1;
 }
 
 h1,
@@ -369,5 +376,11 @@ textarea {
 .state-copy {
   margin: 0;
   color: #4b5563;
+}
+
+@media (max-width: 900px) {
+  .resident-page {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

@@ -15,33 +15,35 @@ defineProps<{
 
 <style scoped>
 .page-alert {
-  border: 1px solid #dbe1ee;
-  border-radius: 0.625rem;
-  padding: 0.75rem 0.875rem;
-  background: #eff6ff;
+  border: 1px solid #c7d9fb;
+  border-radius: 0.75rem;
+  padding: 0.8rem 0.9rem;
+  background: #eef4ff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
 }
 
 .page-alert[data-variant='success'] {
-  background: #ecfdf3;
-  border-color: #b7ebcd;
+  background: #edfbf2;
+  border-color: #b4e8c8;
 }
 
 .page-alert[data-variant='warning'] {
-  background: #fffaeb;
-  border-color: #fde68a;
+  background: #fff9eb;
+  border-color: #f5db9b;
 }
 
 .page-alert[data-variant='danger'] {
-  background: #fef2f2;
-  border-color: #fecaca;
+  background: #fef3f3;
+  border-color: #f5bcbc;
 }
 
 .page-alert-title {
   margin: 0;
-  font-size: 1rem;
+  font-size: 0.97rem;
 }
 
 .page-alert-message {
-  margin: 0.5rem 0 0;
+  margin: 0.4rem 0 0;
+  color: #46526a;
 }
 </style>

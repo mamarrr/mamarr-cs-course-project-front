@@ -163,12 +163,13 @@ async function submit(): Promise<void> {
 
 <style scoped>
 .auth-card {
-  border: 1px solid #dbe1ee;
-  border-radius: 0.75rem;
+  border: 1px solid #d8e2f1;
+  border-radius: 1rem;
   background: #fff;
-  padding: 1rem;
+  padding: 1.125rem;
   display: grid;
   gap: 1rem;
+  box-shadow: 0 12px 28px rgba(16, 24, 40, 0.08);
 }
 
 h1 {
@@ -192,9 +193,15 @@ label {
 }
 
 input {
-  border: 1px solid #cbd5e1;
-  border-radius: 0.5rem;
+  border: 1px solid #bfd0eb;
+  border-radius: 0.625rem;
   padding: 0.625rem 0.75rem;
+}
+
+input:focus {
+  outline: none;
+  border-color: #8bb2ff;
+  box-shadow: 0 0 0 3px rgba(31, 95, 214, 0.15);
 }
 
 .field-error {
@@ -203,5 +210,6 @@ input {
 
 .auth-switch {
   margin: 0;
+  color: #4b5563;
 }
 </style>

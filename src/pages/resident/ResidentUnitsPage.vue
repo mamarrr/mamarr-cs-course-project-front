@@ -36,6 +36,7 @@ const residentIdCode = computed(() =>
 )
 
 const searchTerm = ref('')
+const editingLeaseId = ref<string | null>(null)
 
 const createForm = reactive<CreateLeaseForm>({
   unitId: '',
@@ -230,6 +231,15 @@ function applyUnitSelection(unitId: string): void {
   createLocalErrors.unitId = ''
 }
 
+function openLeaseEdit(leaseId: string): void {
+  getEditForm(leaseId)
+  editingLeaseId.value = leaseId
+}
+
+function closeLeaseEdit(): void {
+  editingLeaseId.value = null
+}
+
 async function submitCreateLease(): Promise<void> {
   residentUnitsStore.clearPageError()
 
@@ -296,6 +306,7 @@ async function submitUpdateLease(leaseId: string): Promise<void> {
   }
 
   ensureEditFormsFromLeases()
+  editingLeaseId.value = null
   notifications.pushToast({
     title: 'Lease updated',
     message: 'Lease changes were saved.',
@@ -326,6 +337,9 @@ async function submitDeleteLease(leaseId: string): Promise<void> {
   }
 
   ensureEditFormsFromLeases()
+  if (editingLeaseId.value === leaseId) {
+    editingLeaseId.value = null
+  }
   notifications.pushToast({
     title: 'Lease deleted',
     message: 'Lease was removed.',
@@ -352,169 +366,174 @@ onMounted(() => {
       variant="danger"
     />
 
-    <section class="panel">
-      <h2>Property search</h2>
-      <form class="search-row" @submit.prevent="runPropertySearch">
-        <input
-          v-model="searchTerm"
-          :disabled="residentUnitsStore.searchPending"
-          type="text"
-          placeholder="Search properties by name, customer, or address"
-        />
-        <SubmitButton :pending="residentUnitsStore.searchPending" label="Search" />
-      </form>
+    <div class="column-stack">
+      <section class="panel">
+        <h2>Property search</h2>
+        <form class="search-row" @submit.prevent="runPropertySearch">
+          <input
+            v-model="searchTerm"
+            :disabled="residentUnitsStore.searchPending"
+            type="text"
+            placeholder="Search properties by name, customer, or address"
+          />
+          <SubmitButton :pending="residentUnitsStore.searchPending" label="Search" />
+        </form>
 
-      <p v-if="!residentUnitsStore.propertySearchResults.length" class="state-copy">
-        No property search results yet.
-      </p>
+        <p v-if="!residentUnitsStore.propertySearchResults.length" class="state-copy">
+          No property search results yet.
+        </p>
 
-      <ul v-else class="list-grid">
-        <li
-          v-for="property in residentUnitsStore.propertySearchResults"
-          :key="property.propertyId"
-          class="list-item"
-        >
-          <div>
-            <strong>{{ property.propertyName || 'Unnamed property' }}</strong>
-            <p>Customer: {{ property.customerName || property.customerSlug || '—' }}</p>
-            <p>
-              {{ property.addressLine || '—' }}
-              <span v-if="property.city">, {{ property.city }}</span>
-              <span v-if="property.postalCode"> {{ property.postalCode }}</span>
-            </p>
-          </div>
-          <button
-            type="button"
-            class="action-button"
-            :disabled="residentUnitsStore.propertyUnitsPending"
-            @click="selectProperty(property.propertyId)"
+        <ul v-else class="list-grid">
+          <li
+            v-for="property in residentUnitsStore.propertySearchResults"
+            :key="property.propertyId"
+            class="list-item"
           >
-            Load units
-          </button>
-        </li>
-      </ul>
-    </section>
-
-    <section class="panel">
-      <h2>Selected property units</h2>
-
-      <p v-if="residentUnitsStore.propertyUnitsPending" class="state-copy">
-        Loading property units…
-      </p>
-      <p v-else-if="!residentUnitsStore.selectedPropertyUnits.length" class="state-copy">
-        No units loaded. Search for a property and click “Load units”.
-      </p>
-
-      <ul v-else class="list-grid">
-        <li
-          v-for="unit in residentUnitsStore.selectedPropertyUnits"
-          :key="unit.unitId"
-          class="list-item"
-        >
-          <div>
-            <strong>Unit {{ unit.unitNr || unit.unitSlug || unit.unitId }}</strong>
-            <p v-if="unit.floorNr !== null">Floor: {{ unit.floorNr }}</p>
-            <p>Status: {{ unit.isActive ? 'Active' : 'Inactive' }}</p>
-          </div>
-          <button
-            type="button"
-            class="action-button"
-            :disabled="residentUnitsStore.submitPending"
-            @click="applyUnitSelection(unit.unitId)"
-          >
-            Use unit
-          </button>
-        </li>
-      </ul>
-    </section>
-
-    <section class="panel">
-      <h2>Create lease</h2>
-      <form class="form-grid" @submit.prevent="submitCreateLease">
-        <label>
-          <span>Unit *</span>
-          <select v-model="createForm.unitId" :disabled="residentUnitsStore.submitPending">
-            <option value="">Select unit</option>
-            <option
-              v-for="unit in residentUnitsStore.selectedPropertyUnits"
-              :key="unit.unitId"
-              :value="unit.unitId"
+            <div>
+              <strong>{{ property.propertyName || 'Unnamed property' }}</strong>
+              <p>Customer: {{ property.customerName || property.customerSlug || '—' }}</p>
+              <p>
+                {{ property.addressLine || '—' }}
+                <span v-if="property.city">, {{ property.city }}</span>
+                <span v-if="property.postalCode"> {{ property.postalCode }}</span>
+              </p>
+            </div>
+            <button
+              type="button"
+              class="action-button"
+              :disabled="residentUnitsStore.propertyUnitsPending"
+              @click="selectProperty(property.propertyId)"
             >
-              {{ unit.unitNr || unit.unitSlug || unit.unitId }}
-            </option>
-          </select>
-          <small v-if="createLocalErrors.unitId || fieldErrorValue('unitId')" class="field-error">
-            {{ createLocalErrors.unitId || fieldErrorValue('unitId') }}
-          </small>
-        </label>
+              Load units
+            </button>
+          </li>
+        </ul>
+      </section>
 
-        <label>
-          <span>Lease role *</span>
-          <select v-model="createForm.leaseRoleId" :disabled="residentUnitsStore.submitPending">
-            <option value="">Select lease role</option>
-            <option v-for="role in residentUnitsStore.leaseRoles" :key="role.id" :value="role.id">
-              {{ role.label || role.code || role.id }}
-            </option>
-          </select>
-          <small
-            v-if="createLocalErrors.leaseRoleId || fieldErrorValue('leaseRoleId')"
-            class="field-error"
+      <section class="panel">
+        <h2>Selected property units</h2>
+
+        <p v-if="residentUnitsStore.propertyUnitsPending" class="state-copy">
+          Loading property units…
+        </p>
+        <p v-else-if="!residentUnitsStore.selectedPropertyUnits.length" class="state-copy">
+          No units loaded. Search for a property and click “Load units”.
+        </p>
+
+        <ul v-else class="list-grid">
+          <li
+            v-for="unit in residentUnitsStore.selectedPropertyUnits"
+            :key="unit.unitId"
+            class="list-item"
           >
-            {{ createLocalErrors.leaseRoleId || fieldErrorValue('leaseRoleId') }}
-          </small>
-        </label>
+            <div>
+              <strong>Unit {{ unit.unitNr || unit.unitSlug || unit.unitId }}</strong>
+              <p v-if="unit.floorNr !== null">Floor: {{ unit.floorNr }}</p>
+              <p>Status: {{ unit.isActive ? 'Active' : 'Inactive' }}</p>
+            </div>
+            <button
+              type="button"
+              class="action-button"
+              :disabled="residentUnitsStore.submitPending"
+              @click="applyUnitSelection(unit.unitId)"
+            >
+              Use unit
+            </button>
+          </li>
+        </ul>
+      </section>
 
-        <label>
-          <span>Start date *</span>
-          <input
-            v-model="createForm.startDate"
-            :disabled="residentUnitsStore.submitPending"
-            type="date"
-          />
-          <small
-            v-if="createLocalErrors.startDate || fieldErrorValue('startDate')"
-            class="field-error"
-          >
-            {{ createLocalErrors.startDate || fieldErrorValue('startDate') }}
-          </small>
-        </label>
+      <section class="panel">
+        <h2>Create lease</h2>
+        <form class="form-grid" @submit.prevent="submitCreateLease">
+          <label>
+            <span>Unit *</span>
+            <select v-model="createForm.unitId" :disabled="residentUnitsStore.submitPending">
+              <option value="">Select unit</option>
+              <option
+                v-for="unit in residentUnitsStore.selectedPropertyUnits"
+                :key="unit.unitId"
+                :value="unit.unitId"
+              >
+                {{ unit.unitNr || unit.unitSlug || unit.unitId }}
+              </option>
+            </select>
+            <small v-if="createLocalErrors.unitId || fieldErrorValue('unitId')" class="field-error">
+              {{ createLocalErrors.unitId || fieldErrorValue('unitId') }}
+            </small>
+          </label>
 
-        <label>
-          <span>End date</span>
-          <input
-            v-model="createForm.endDate"
-            :disabled="residentUnitsStore.submitPending"
-            type="date"
-          />
-          <small v-if="createLocalErrors.endDate || fieldErrorValue('endDate')" class="field-error">
-            {{ createLocalErrors.endDate || fieldErrorValue('endDate') }}
-          </small>
-        </label>
+          <label>
+            <span>Lease role *</span>
+            <select v-model="createForm.leaseRoleId" :disabled="residentUnitsStore.submitPending">
+              <option value="">Select lease role</option>
+              <option v-for="role in residentUnitsStore.leaseRoles" :key="role.id" :value="role.id">
+                {{ role.label || role.code || role.id }}
+              </option>
+            </select>
+            <small
+              v-if="createLocalErrors.leaseRoleId || fieldErrorValue('leaseRoleId')"
+              class="field-error"
+            >
+              {{ createLocalErrors.leaseRoleId || fieldErrorValue('leaseRoleId') }}
+            </small>
+          </label>
 
-        <label class="checkbox-row">
-          <input
-            v-model="createForm.isActive"
-            :disabled="residentUnitsStore.submitPending"
-            type="checkbox"
-          />
-          <span>Lease is active</span>
-        </label>
+          <label>
+            <span>Start date *</span>
+            <input
+              v-model="createForm.startDate"
+              :disabled="residentUnitsStore.submitPending"
+              type="date"
+            />
+            <small
+              v-if="createLocalErrors.startDate || fieldErrorValue('startDate')"
+              class="field-error"
+            >
+              {{ createLocalErrors.startDate || fieldErrorValue('startDate') }}
+            </small>
+          </label>
 
-        <label>
-          <span>Notes</span>
-          <textarea
-            v-model="createForm.notes"
-            :disabled="residentUnitsStore.submitPending"
-            rows="3"
-          />
-          <small v-if="fieldErrorValue('notes')" class="field-error">{{
-            fieldErrorValue('notes')
-          }}</small>
-        </label>
+          <label>
+            <span>End date</span>
+            <input
+              v-model="createForm.endDate"
+              :disabled="residentUnitsStore.submitPending"
+              type="date"
+            />
+            <small
+              v-if="createLocalErrors.endDate || fieldErrorValue('endDate')"
+              class="field-error"
+            >
+              {{ createLocalErrors.endDate || fieldErrorValue('endDate') }}
+            </small>
+          </label>
 
-        <SubmitButton :pending="residentUnitsStore.submitPending" label="Create lease" />
-      </form>
-    </section>
+          <label class="checkbox-row">
+            <input
+              v-model="createForm.isActive"
+              :disabled="residentUnitsStore.submitPending"
+              type="checkbox"
+            />
+            <span>Lease is active</span>
+          </label>
+
+          <label>
+            <span>Notes</span>
+            <textarea
+              v-model="createForm.notes"
+              :disabled="residentUnitsStore.submitPending"
+              rows="3"
+            />
+            <small v-if="fieldErrorValue('notes')" class="field-error">{{
+              fieldErrorValue('notes')
+            }}</small>
+          </label>
+
+          <SubmitButton :pending="residentUnitsStore.submitPending" label="Create lease" />
+        </form>
+      </section>
+    </div>
 
     <section class="panel">
       <h2>Current leases</h2>
@@ -533,9 +552,41 @@ onMounted(() => {
               >
               <p>Lease id: {{ lease.leaseId }}</p>
             </div>
+            <div class="actions-row">
+              <button
+                v-if="editingLeaseId !== lease.leaseId"
+                type="button"
+                class="action-button"
+                :disabled="residentUnitsStore.submitPending"
+                @click="openLeaseEdit(lease.leaseId)"
+              >
+                Edit
+              </button>
+              <button
+                v-else
+                type="button"
+                class="action-button"
+                :disabled="residentUnitsStore.submitPending"
+                @click="closeLeaseEdit"
+              >
+                Close edit
+              </button>
+              <button
+                type="button"
+                class="danger-button"
+                :disabled="residentUnitsStore.submitPending"
+                @click="submitDeleteLease(lease.leaseId)"
+              >
+                Delete lease
+              </button>
+            </div>
           </header>
 
-          <form class="form-grid" @submit.prevent="submitUpdateLease(lease.leaseId)">
+          <form
+            v-if="editingLeaseId === lease.leaseId"
+            class="form-grid"
+            @submit.prevent="submitUpdateLease(lease.leaseId)"
+          >
             <label>
               <span>Lease role *</span>
               <select
@@ -603,14 +654,6 @@ onMounted(() => {
 
             <div class="actions-row">
               <SubmitButton :pending="residentUnitsStore.submitPending" label="Save lease" />
-              <button
-                type="button"
-                class="danger-button"
-                :disabled="residentUnitsStore.submitPending"
-                @click="submitDeleteLease(lease.leaseId)"
-              >
-                Delete lease
-              </button>
             </div>
           </form>
         </li>
@@ -621,6 +664,17 @@ onMounted(() => {
 
 <style scoped>
 .resident-page {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.resident-page > header,
+.resident-page > .page-alert {
+  grid-column: 1 / -1;
+}
+
+.column-stack {
   display: grid;
   gap: 1rem;
 }
@@ -729,6 +783,14 @@ textarea {
   gap: 0.5rem;
 }
 
+.lease-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
 .danger-button {
   border: 1px solid #fca5a5;
   background: #fff1f2;
@@ -738,6 +800,10 @@ textarea {
 }
 
 @media (max-width: 760px) {
+  .resident-page {
+    grid-template-columns: 1fr;
+  }
+
   .search-row {
     grid-template-columns: 1fr;
   }

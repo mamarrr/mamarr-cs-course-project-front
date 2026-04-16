@@ -137,16 +137,28 @@ const navItems = computed<NavItem[]>(() => {
 
 .left-nav-item {
   display: block;
-  border: 1px solid #dbe1ee;
-  border-radius: 0.5rem;
+  border: 1px solid #d9e2f0;
+  border-radius: 0.625rem;
   padding: 0.625rem 0.75rem;
   text-decoration: none;
-  color: #1f2937;
+  color: #233046;
   font-weight: 500;
+  background: #ffffff;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.left-nav-item:hover {
+  background: #f7faff;
+  border-color: #c6d7f4;
+  color: #1b4db4;
 }
 
 .left-nav-item--active {
-  background: #eef3ff;
-  border-color: #9ab1ff;
+  background: #eaf2ff;
+  border-color: #8cadf6;
+  color: #1d4fae;
 }
 </style>

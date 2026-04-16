@@ -316,6 +316,13 @@ onMounted(() => {
 .customer-page {
   display: grid;
   gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.customer-page > header,
+.customer-page > .page-alert,
+.customer-page > .panel:first-of-type {
+  grid-column: 1 / -1;
 }
 
 h1,
@@ -372,5 +379,11 @@ input[type='tel'] {
 .state-copy {
   margin: 0;
   color: #4b5563;
+}
+
+@media (max-width: 900px) {
+  .customer-page {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

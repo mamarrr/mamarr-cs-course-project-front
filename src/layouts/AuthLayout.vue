@@ -15,11 +15,11 @@ import { RouterView } from 'vue-router'
   min-height: 100vh;
   display: grid;
   place-items: center;
-  background: #f5f7fb;
+  background: radial-gradient(circle at top, #f8fbff 0%, #f2f6fd 45%, #edf2fb 100%);
   padding: 1.25rem;
 }
 
 .auth-main {
-  width: min(100%, 520px);
+  width: min(100%, 620px);
 }
 </style>

@@ -327,6 +327,13 @@ onMounted(() => {
 .unit-page {
   display: grid;
   gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.unit-page > header,
+.unit-page > .page-alert,
+.unit-page > .panel:first-of-type {
+  grid-column: 1 / -1;
 }
 
 h1,
@@ -382,5 +389,11 @@ textarea {
 .state-copy {
   margin: 0;
   color: #374151;
+}
+
+@media (max-width: 900px) {
+  .unit-page {
+    grid-template-columns: 1fr;
+  }
 }
 </style>

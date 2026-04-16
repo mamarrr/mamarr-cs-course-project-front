@@ -36,7 +36,7 @@ const items = computed(() =>
 <style scoped>
 .breadcrumbs-list {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.5rem;
   flex-wrap: wrap;
   list-style: none;
   margin: 0;
@@ -45,17 +45,21 @@ const items = computed(() =>
 
 .breadcrumbs-item {
   position: relative;
-  color: #4b5563;
+  color: #5f6b82;
+  border: 1px solid #d9e2f0;
+  border-radius: 999px;
+  background: #fff;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.82rem;
 }
 
 .breadcrumbs-item + .breadcrumbs-item::before {
-  content: '/';
-  margin-right: 0.75rem;
-  color: #9ca3af;
+  content: '';
+  margin-right: 0;
 }
 
 .breadcrumbs-link {
-  color: #1d4ed8;
+  color: #1f5fd6;
   text-decoration: none;
 }
 
